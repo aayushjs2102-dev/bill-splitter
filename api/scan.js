@@ -5,7 +5,7 @@
 import { BILL_PROMPT } from "../src/ocr-prompt.js";
 
 const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
-const DEFAULT_MODEL = "nvidia/nemotron-3.5-super-vl:free";
+const DEFAULT_MODEL = "google/gemma-4-31b-it:free";
 
 export default async function handler(req, res) {
   if (req.method !== "POST") {
