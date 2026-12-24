@@ -1,18 +1,15 @@
 // Vercel serverless function. POST /api/scan with { imageBase64, mimeType }.
-// Calls Groq (OpenAI-compatible) with an open-weight Llama vision model and
-// returns { content }. Client parses the JSON content with parseOcrResponse().
+// Calls Google's Gemini API (free tier) and returns { content }.
+// Client parses the JSON content with parseOcrResponse().
 
 import { BILL_PROMPT } from "../src/ocr-prompt.js";
 
-const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
+const GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta/models";
 
-// Groq hosts open-weight Llama models with per-key rate limits (not a shared
-// pool), so a free personal key is generally reliable. On transient errors
-// we fall through to the next model in the chain.
-const DEFAULT_MODELS = [
-  "meta-llama/llama-4-scout-17b-16e-instruct",
-  "meta-llama/llama-4-maverick-17b-128e-instruct",
-];
+// Gemini's free tier has per-key limits (not a shared pool), so a single key
+// usually suffices. We keep a small fallback chain in case the primary model
+// is briefly overloaded or you want to swap models via env.
+const DEFAULT_MODELS = ["gemini-2.5-flash", "gemini-2.0-flash"];
 
 const TRANSIENT_STATUSES = new Set([408, 429, 500, 502, 503, 504]);
 
@@ -27,17 +24,16 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: "imageBase64 (string) required" });
   }
 
-  const apiKey = process.env.GROQ_API_KEY;
+  const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
-    return res.status(500).json({ error: "GROQ_API_KEY not configured on server" });
+    return res.status(500).json({ error: "GEMINI_API_KEY not configured on server" });
   }
 
   const models = modelList();
-  const dataUrl = `data:${mimeType || "image/jpeg"};base64,${imageBase64}`;
-
   const attempts = [];
+
   for (const model of models) {
-    const result = await callModel({ apiKey, model, dataUrl });
+    const result = await callGemini({ apiKey, model, imageBase64, mimeType });
     if (result.ok) {
       return res.status(200).json({ content: result.content, modelUsed: model });
     }
@@ -51,35 +47,41 @@ export default async function handler(req, res) {
 }
 
 function modelList() {
-  const multi = process.env.GROQ_MODELS;
+  const multi = process.env.GEMINI_MODELS;
   if (multi) return multi.split(",").map((s) => s.trim()).filter(Boolean);
-  const single = process.env.GROQ_MODEL;
+  const single = process.env.GEMINI_MODEL;
   if (single) return [single.trim()];
   return DEFAULT_MODELS;
 }
 
-async function callModel({ apiKey, model, dataUrl }) {
-  let resp;
-  try {
-    resp = await fetch(GROQ_URL, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        model,
-        temperature: 0,
-        messages: [
+async function callGemini({ apiKey, model, imageBase64, mimeType }) {
+  const url = `${GEMINI_BASE}/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+  const body = {
+    contents: [
+      {
+        parts: [
+          { text: BILL_PROMPT },
           {
-            role: "user",
-            content: [
-              { type: "text", text: BILL_PROMPT },
-              { type: "image_url", image_url: { url: dataUrl } },
-            ],
+            inline_data: {
+              mime_type: mimeType || "image/jpeg",
+              data: imageBase64,
+            },
           },
         ],
-      }),
+      },
+    ],
+    generationConfig: {
+      temperature: 0,
+      responseMimeType: "application/json",
+    },
+  };
+
+  let resp;
+  try {
+    resp = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
     });
   } catch (e) {
     return { ok: false, transient: true, status: 0, snippet: `network: ${e.message}` };
@@ -96,13 +98,13 @@ async function callModel({ apiKey, model, dataUrl }) {
   }
 
   const data = await resp.json();
-  const content = data?.choices?.[0]?.message?.content ?? "";
+  const content = data?.candidates?.[0]?.content?.parts?.map((p) => p.text).join("") ?? "";
   if (!content && data?.error) {
-    const errCode = data.error.code || data.error.status || 500;
+    const code = data.error.code || 500;
     return {
       ok: false,
-      transient: TRANSIENT_STATUSES.has(Number(errCode)),
-      status: errCode,
+      transient: TRANSIENT_STATUSES.has(Number(code)),
+      status: code,
       snippet: JSON.stringify(data.error).slice(0, 200),
     };
   }
