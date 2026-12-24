@@ -9,9 +9,15 @@ const GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta/models";
 // Gemini's free tier has per-key limits (not a shared pool), so a single key
 // usually suffices. We keep a small fallback chain in case the primary model
 // is briefly overloaded or you want to swap models via env.
-const DEFAULT_MODELS = ["gemini-2.5-flash", "gemini-2.0-flash"];
+const DEFAULT_MODELS = [
+  "gemini-3.5-flash-lite",
+  "gemini-3.1-flash-lite",
+  "gemini-3.1-flash",
+  "gemini-2.0-flash",
+];
 
-const TRANSIENT_STATUSES = new Set([408, 429, 500, 502, 503, 504]);
+// 404 included so "model not found / retired" falls through to the next model.
+const TRANSIENT_STATUSES = new Set([404, 408, 429, 500, 502, 503, 504]);
 
 export default async function handler(req, res) {
   if (req.method !== "POST") {
