@@ -1,23 +1,19 @@
 // Vercel serverless function. POST /api/scan with { imageBase64, mimeType }.
-// Calls OpenRouter with a free open-weight vision model and returns { content }.
-// Client parses the JSON content with parseOcrResponse().
+// Calls Groq (OpenAI-compatible) with an open-weight Llama vision model and
+// returns { content }. Client parses the JSON content with parseOcrResponse().
 
 import { BILL_PROMPT } from "../src/ocr-prompt.js";
 
-const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
+const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
 
-// Fallback chain. Free-tier models get rate-limited or temporarily lose
-// their upstream provider; if the first one fails with a transient error,
-// we automatically try the next. Override by setting OPENROUTER_MODELS
-// (comma-separated) or OPENROUTER_MODEL (single) in env.
+// Groq hosts open-weight Llama models with per-key rate limits (not a shared
+// pool), so a free personal key is generally reliable. On transient errors
+// we fall through to the next model in the chain.
 const DEFAULT_MODELS = [
-  "google/gemma-4-26b-a4b-it:free",
-  "google/gemma-4-31b-it:free",
-  "particle-ai/particle-1:free",
-  "nvidia/nemotron-3.5-super-vl:free",
+  "meta-llama/llama-4-scout-17b-16e-instruct",
+  "meta-llama/llama-4-maverick-17b-128e-instruct",
 ];
 
-// HTTP statuses we treat as "try next model" rather than hard failure.
 const TRANSIENT_STATUSES = new Set([408, 429, 500, 502, 503, 504]);
 
 export default async function handler(req, res) {
@@ -31,25 +27,22 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: "imageBase64 (string) required" });
   }
 
-  const apiKey = process.env.OPENROUTER_API_KEY;
+  const apiKey = process.env.GROQ_API_KEY;
   if (!apiKey) {
-    return res.status(500).json({ error: "OPENROUTER_API_KEY not configured on server" });
+    return res.status(500).json({ error: "GROQ_API_KEY not configured on server" });
   }
 
   const models = modelList();
   const dataUrl = `data:${mimeType || "image/jpeg"};base64,${imageBase64}`;
-  const referer = process.env.VERCEL_URL
-    ? `https://${process.env.VERCEL_URL}`
-    : "https://bill-splitter.local";
 
   const attempts = [];
   for (const model of models) {
-    const result = await callModel({ apiKey, model, dataUrl, referer });
+    const result = await callModel({ apiKey, model, dataUrl });
     if (result.ok) {
       return res.status(200).json({ content: result.content, modelUsed: model });
     }
     attempts.push(`${model} → ${result.status} ${result.snippet}`);
-    if (!result.transient) break; // non-transient (e.g. 400 bad request) — stop.
+    if (!result.transient) break;
   }
 
   return res.status(502).json({
@@ -58,25 +51,21 @@ export default async function handler(req, res) {
 }
 
 function modelList() {
-  const multi = process.env.OPENROUTER_MODELS;
-  if (multi) {
-    return multi.split(",").map((s) => s.trim()).filter(Boolean);
-  }
-  const single = process.env.OPENROUTER_MODEL;
+  const multi = process.env.GROQ_MODELS;
+  if (multi) return multi.split(",").map((s) => s.trim()).filter(Boolean);
+  const single = process.env.GROQ_MODEL;
   if (single) return [single.trim()];
   return DEFAULT_MODELS;
 }
 
-async function callModel({ apiKey, model, dataUrl, referer }) {
+async function callModel({ apiKey, model, dataUrl }) {
   let resp;
   try {
-    resp = await fetch(OPENROUTER_URL, {
+    resp = await fetch(GROQ_URL, {
       method: "POST",
       headers: {
         Authorization: `Bearer ${apiKey}`,
         "Content-Type": "application/json",
-        "HTTP-Referer": referer,
-        "X-Title": "Bill Splitter",
       },
       body: JSON.stringify({
         model,
@@ -108,7 +97,6 @@ async function callModel({ apiKey, model, dataUrl, referer }) {
 
   const data = await resp.json();
   const content = data?.choices?.[0]?.message?.content ?? "";
-  // OpenRouter sometimes returns 200 with an error payload for free-tier models.
   if (!content && data?.error) {
     const errCode = data.error.code || data.error.status || 500;
     return {
@@ -121,8 +109,6 @@ async function callModel({ apiKey, model, dataUrl, referer }) {
   return { ok: true, content };
 }
 
-// Raise the body size limit so phone photos fit, and give the function
-// enough headroom for the fallback chain (free-tier VLMs can be slow).
 export const config = {
   api: { bodyParser: { sizeLimit: "4.5mb" } },
   maxDuration: 60,
