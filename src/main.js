@@ -31,7 +31,7 @@ function render() {
 
     <section>
       <div class="section-head">
-        <div class="icon-tile">${ICONS.users}</div>
+        <div class="icon-tile tint-indigo">${ICONS.users}</div>
         <h2>People</h2>
       </div>
       <div id="people"></div>
@@ -42,7 +42,7 @@ function render() {
 
     <section>
       <div class="section-head">
-        <div class="icon-tile">${ICONS.receipt}</div>
+        <div class="icon-tile tint-amber">${ICONS.receipt}</div>
         <h2>Items</h2>
       </div>
       <div id="scan-status"></div>
@@ -56,7 +56,7 @@ function render() {
 
     <section>
       <div class="section-head">
-        <div class="icon-tile">${ICONS.percent}</div>
+        <div class="icon-tile tint-rose">${ICONS.percent}</div>
         <h2>Tax / Tip / Discount (₹)</h2>
       </div>
       <div class="fees">
@@ -77,7 +77,7 @@ function render() {
 
     <section id="results-section">
       <div class="section-head">
-        <div class="icon-tile">${ICONS.wallet}</div>
+        <div class="icon-tile tint-emerald">${ICONS.wallet}</div>
         <h2>Who owes what</h2>
       </div>
       <div id="results"></div>
@@ -218,11 +218,12 @@ function renderResults(result) {
     .join("");
 
   const rows = result.perPerson
-    .map(
-      (p) => `
+    .map((p) => {
+      const c = avatarColor(p.id);
+      return `
     <div class="result-row" data-id="${p.id}">
       <div class="name">
-        <div class="avatar">${escapeHtml(initial(p.name))}</div>
+        <div class="avatar" style="background:${c.bg};color:${c.fg}">${escapeHtml(initial(p.name))}</div>
         <span>${escapeHtml(p.name || "?")}</span>
         ${p.isPayer ? '<span class="badge">PAID</span>' : ""}
       </div>
@@ -232,8 +233,8 @@ function renderResults(result) {
         <span class="label-copied">${ICONS.check}<span>Copied</span></span>
       </button>
     </div>
-  `
-    )
+  `;
+    })
     .join("");
 
   const summary = formatSummary(result, state.people, state.payerId);
@@ -407,6 +408,23 @@ function initial(name) {
   const trimmed = (name || "").trim();
   if (!trimmed) return "?";
   return trimmed[0].toUpperCase();
+}
+
+// Stable pastel color per person so each row is visually distinct.
+const AVATAR_PALETTE = [
+  { bg: "#fde2e4", fg: "#9f1239" }, // rose
+  { bg: "#fde4cf", fg: "#9a3412" }, // peach
+  { bg: "#fff1c1", fg: "#854d0e" }, // amber
+  { bg: "#dcf2d3", fg: "#065f46" }, // mint
+  { bg: "#d7ecff", fg: "#075985" }, // sky
+  { bg: "#e4defd", fg: "#5b21b6" }, // lavender
+  { bg: "#fcd5e8", fg: "#9d174d" }, // pink
+  { bg: "#cff2f1", fg: "#0e7490" }, // cyan
+];
+function avatarColor(id) {
+  let h = 0;
+  for (const c of String(id)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return AVATAR_PALETTE[h % AVATAR_PALETTE.length];
 }
 
 function escapeHtml(s) {
