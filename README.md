@@ -1,4 +1,4 @@
-# Bill Splitter
+# Splittr
 
 Mobile-friendly bill splitter with bill-photo scanning. Split math is in whole paise; shares round once at the end and sum exactly to the total.
 
@@ -38,7 +38,7 @@ git init
 git add -A
 git commit -m "Initial commit"
 # create a new empty repo on github.com, then:
-git remote add origin git@github.com:<you>/bill-splitter.git
+git remote add origin git@github.com:<you>/splittr.git
 git branch -M main
 git push -u origin main
 ```
@@ -50,7 +50,7 @@ git push -u origin main
 3. Under **Environment Variables**, add:
    - `GEMINI_API_KEY` = (the key from step 1)
    - `GEMINI_MODELS` = `gemini-2.5-flash,gemini-2.0-flash` *(optional fallback chain; this is the default)*
-4. Click **Deploy**. You'll get a URL like `https://bill-splitter-xxx.vercel.app`.
+4. Click **Deploy**. You'll get a URL like `https://splittr-xxx.vercel.app`.
 
 That's it — open the URL on your phone and Scan bill will work from anywhere.
 

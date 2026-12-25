@@ -26,7 +26,7 @@ function render() {
   app.innerHTML = `
     <header class="app-header">
       <div class="logo">${ICONS.wallet}</div>
-      <h1>Bill Splitter</h1>
+      <h1>Splittr</h1>
     </header>
 
     <section>
