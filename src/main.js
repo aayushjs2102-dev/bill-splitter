@@ -25,13 +25,13 @@ function render() {
 
   app.innerHTML = `
     <header class="app-header">
-      <div class="logo">${ICONS.wallet}</div>
-      <h1>Splittr</h1>
+      <h1>Splittr<span class="dot">.</span></h1>
+      <span class="tag">bills, among friends</span>
     </header>
 
     <section>
       <div class="section-head">
-        <div class="icon-tile tint-indigo">${ICONS.users}</div>
+        <div class="icon-tile">${ICONS.users}</div>
         <h2>People</h2>
       </div>
       <div id="people"></div>
@@ -42,7 +42,7 @@ function render() {
 
     <section>
       <div class="section-head">
-        <div class="icon-tile tint-amber">${ICONS.receipt}</div>
+        <div class="icon-tile">${ICONS.receipt}</div>
         <h2>Items</h2>
       </div>
       <div id="scan-status"></div>
@@ -56,7 +56,7 @@ function render() {
 
     <section>
       <div class="section-head">
-        <div class="icon-tile tint-rose">${ICONS.percent}</div>
+        <div class="icon-tile">${ICONS.percent}</div>
         <h2>Tax / Tip / Discount (₹)</h2>
       </div>
       <div class="fees">
@@ -77,8 +77,8 @@ function render() {
 
     <section id="results-section">
       <div class="section-head">
-        <div class="icon-tile tint-emerald">${ICONS.wallet}</div>
-        <h2>Who owes what</h2>
+        <div class="icon-tile">${ICONS.wallet}</div>
+        <h2>The tally</h2>
       </div>
       <div id="results"></div>
     </section>
@@ -227,10 +227,11 @@ function renderResults(result) {
         <span>${escapeHtml(p.name || "?")}</span>
         ${p.isPayer ? '<span class="badge">PAID</span>' : ""}
       </div>
+      <div class="leader" aria-hidden="true"></div>
       <div class="amount">₹${paiseToRupees(p.owedPaise)}</div>
-      <button class="copy-btn copy-one btn-secondary" data-amt="${paiseToRupees(p.owedPaise)}">
-        <span class="label-default">${ICONS.copy}<span>Copy</span></span>
-        <span class="label-copied">${ICONS.check}<span>Copied</span></span>
+      <button class="copy-btn copy-one btn-secondary btn-icon" data-amt="${paiseToRupees(p.owedPaise)}" title="Copy amount">
+        <span class="label-default">${ICONS.copy}</span>
+        <span class="label-copied">${ICONS.check}</span>
       </button>
     </div>
   `;
@@ -410,16 +411,17 @@ function initial(name) {
   return trimmed[0].toUpperCase();
 }
 
-// Stable pastel color per person so each row is visually distinct.
+// Warm earth-tone avatar palette — curated, same family, lower saturation.
+// Picked so no two sit awkwardly next to each other.
 const AVATAR_PALETTE = [
-  { bg: "#fde2e4", fg: "#9f1239" }, // rose
-  { bg: "#fde4cf", fg: "#9a3412" }, // peach
-  { bg: "#fff1c1", fg: "#854d0e" }, // amber
-  { bg: "#dcf2d3", fg: "#065f46" }, // mint
-  { bg: "#d7ecff", fg: "#075985" }, // sky
-  { bg: "#e4defd", fg: "#5b21b6" }, // lavender
-  { bg: "#fcd5e8", fg: "#9d174d" }, // pink
-  { bg: "#cff2f1", fg: "#0e7490" }, // cyan
+  { bg: "#e6cfae", fg: "#5a3c1e" }, // sand
+  { bg: "#d8b997", fg: "#4e311a" }, // tan
+  { bg: "#e5bfaa", fg: "#5e3425" }, // dusty rose
+  { bg: "#c7b593", fg: "#473722" }, // wheat
+  { bg: "#b9c6a5", fg: "#364225" }, // sage
+  { bg: "#c0b4c9", fg: "#443357" }, // muted lavender
+  { bg: "#deb2a1", fg: "#5a2a1d" }, // terracotta hint
+  { bg: "#aabcae", fg: "#2f4335" }, // pine
 ];
 function avatarColor(id) {
   let h = 0;
