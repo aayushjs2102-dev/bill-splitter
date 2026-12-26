@@ -89,12 +89,14 @@ body {
 body::before {
   content: "";
   position: fixed;
-  inset: 0;
+  /* Bleed past the viewport so the blur doesn't reveal body color at edges. */
+  inset: -60px;
   z-index: -2;
   background-image: url("/bg.jpg");
   background-size: cover;
   background-position: center center;
   background-repeat: no-repeat;
+  filter: blur(22px) saturate(1.05);
 }
 body::after {
   content: "";
