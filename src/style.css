@@ -32,11 +32,12 @@
   --rust-border:rgba(160, 83, 32, 0.32);
 
   /* -------- Glass tokens -------- */
-  /* Translucent fills (what you see through) */
-  --glass-fill:        rgba(255, 253, 247, 0.52);
-  --glass-fill-strong: rgba(255, 253, 247, 0.70);
-  --glass-fill-nested: rgba(255, 253, 247, 0.38);
-  --glass-fill-subtle: rgba(255, 253, 247, 0.28);
+  /* Translucent fills — tuned so the warm desert reads through without
+     fighting the text. Nested glass is lighter so items feel recessed. */
+  --glass-fill:        rgba(255, 251, 243, 0.58);
+  --glass-fill-strong: rgba(255, 251, 243, 0.78);
+  --glass-fill-nested: rgba(255, 251, 243, 0.40);
+  --glass-fill-subtle: rgba(255, 251, 243, 0.30);
 
   /* Top edge highlight — the key detail that makes it look like real glass */
   --glass-edge:        rgba(255, 255, 255, 0.70);
@@ -76,18 +77,37 @@ html, body {
   text-rendering: optimizeLegibility;
 }
 
-/* --- Atmospheric background: colored light behind the glass --- */
+/* --- Background: warm desert photograph behind the glass --- */
+/* The image lives behind a ::before overlay that gives it a cohesive warm wash
+   so cards stay readable without losing the image's character. */
 body {
   min-height: 100vh;
   background-color: var(--paper);
-  background-image:
-    radial-gradient(1100px 760px at -8% -18%, #f8d4b6 0%, transparent 58%),
-    radial-gradient(900px  680px at 112% 8%,  #ecd1a8 0%, transparent 55%),
-    radial-gradient(820px  640px at 92% 95%,  #e3b394 0%, transparent 56%),
-    radial-gradient(1000px 820px at 20% 110%, #d8d2a8 0%, transparent 60%),
-    radial-gradient(700px  520px at 55% 45%,  #f4e1c3 0%, transparent 65%);
-  background-attachment: fixed;
+  position: relative;
+  isolation: isolate;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background-image: url("/bg.jpg");
+  background-size: cover;
+  background-position: center center;
   background-repeat: no-repeat;
+}
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  /* Warm wash: slightly cooler at top, warmer at bottom, cohesive with palette */
+  background:
+    linear-gradient(180deg,
+      rgba(253, 243, 224, 0.28) 0%,
+      rgba(243, 215, 184, 0.22) 50%,
+      rgba(230, 180, 140, 0.32) 100%);
+  pointer-events: none;
 }
 
 main {
