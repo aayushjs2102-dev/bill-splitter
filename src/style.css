@@ -74,16 +74,26 @@
   color-scheme: light;
 }
 
-/* === Dark theme: only the sky changes. ===
-   Cards, text, chips, inputs, accent — all inherit the light palette.
-   Light cream glass over a purple-indigo starry desert reads like floating
-   receipts on a late-night table. */
+/* === Dark theme: night sky under cream glass. ===
+   Everything keeps its light-mode identity except the sky swaps and the
+   glass fills thin out so the night bleeds into the cards. */
 [data-theme="dark"] {
   --bg-filter: blur(10px) saturate(1.05);
   --bg-overlay: linear-gradient(180deg,
       rgba(50, 20, 80, 0.10) 0%,
       rgba(70, 30, 30, 0.12) 55%,
       rgba(90, 40, 20, 0.14) 100%);
+
+  /* Thinner glass → night sky tints the cards. Still readable; now cozy. */
+  --glass-fill:        rgba(255, 251, 243, 0.42);
+  --glass-fill-strong: rgba(255, 251, 243, 0.62);
+  --glass-fill-nested: rgba(255, 251, 243, 0.30);
+  --glass-fill-subtle: rgba(255, 251, 243, 0.22);
+
+  /* Softer top-edge highlight so the frosted rim isn't jarringly bright
+     against the darker bleed-through. */
+  --glass-edge:        rgba(255, 255, 255, 0.45);
+  --glass-edge-soft:   rgba(255, 255, 255, 0.22);
 }
 [data-theme="dark"] body::before {
   background-image: url("/bg-dark.jpg");
@@ -772,7 +782,41 @@ input[type="file"][hidden] { display: none; }
   }
 }
 
+/* --- Theme transition --- */
+/* Fallback for browsers without View Transitions: smoothly fade the surfaces
+   that actually change on theme switch. Scoped so we don't transition every
+   property on every element (that would make normal interactions sluggish). */
+section,
+.item,
+.chip,
+.payer-pill,
+button,
+input,
+.summary-box,
+.scan-pill,
+.skeleton-item,
+.theme-toggle {
+  transition:
+    background-color 450ms cubic-bezier(0.4, 0, 0.2, 1),
+    border-color 450ms cubic-bezier(0.4, 0, 0.2, 1),
+    box-shadow 450ms cubic-bezier(0.4, 0, 0.2, 1),
+    color 450ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* View Transitions: in supporting browsers (Chrome 111+, Safari 18+),
+   document.startViewTransition triggers a snapshot + cross-fade of the
+   whole viewport. Keep it slow enough to feel deliberate. */
+@view-transition { navigation: none; }
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 520ms;
+  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
 /* --- Respect reduced motion --- */
 @media (prefers-reduced-motion: reduce) {
   * { animation-duration: 0ms !important; transition-duration: 0ms !important; }
+  ::view-transition-old(root),
+  ::view-transition-new(root) { animation: none !important; }
 }

@@ -337,8 +337,19 @@ function toggleTheme() {
     ? "dark"
     : "light";
   const next = current === "dark" ? "light" : "dark";
-  document.documentElement.setAttribute("data-theme", next);
-  try { localStorage.setItem("splittr-theme", next); } catch { /* storage blocked — not critical */ }
+
+  const apply = () => {
+    document.documentElement.setAttribute("data-theme", next);
+    try { localStorage.setItem("splittr-theme", next); } catch { /* storage blocked */ }
+  };
+
+  // View Transitions (Chrome 111+, Safari 18+) give us a full-viewport
+  // cross-fade. Everything else gets the CSS transitions on surfaces.
+  if (typeof document.startViewTransition === "function") {
+    document.startViewTransition(apply);
+  } else {
+    apply();
+  }
 }
 
 function splitAllEqually() {
