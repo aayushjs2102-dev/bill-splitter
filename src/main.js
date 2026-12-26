@@ -160,6 +160,10 @@ function renderItems() {
               </span>`
           )
           .join("")}
+        <button type="button" class="chip-action chip-split-all" title="Select everyone for this item">
+          ${ICONS.users}
+          <span>Split equally</span>
+        </button>
       </div>
     </div>
   `
@@ -192,6 +196,14 @@ function renderItems() {
         renderResults(computeSplit(state));
       });
     });
+    const splitAll = el.querySelector(".chip-split-all");
+    if (splitAll) {
+      splitAll.addEventListener("click", () => {
+        state.items[idx].sharerIds = state.people.map((p) => p.id);
+        renderItems();
+        renderResults(computeSplit(state));
+      });
+    }
   });
 }
 
@@ -372,10 +384,12 @@ function skeletonRow() {
 }
 
 function applyScannedBill(parsed) {
+  // Scanned items start with no one assigned — the user picks sharers per item
+  // (or taps "Split equally" to select everyone).
   state.items = parsed.items.map((it) => ({
     name: it.name,
     price: it.price,
-    sharerIds: state.people.map((p) => p.id),
+    sharerIds: [],
   }));
   state.tax = parsed.tax || 0;
   state.tip = parsed.tip || 0;

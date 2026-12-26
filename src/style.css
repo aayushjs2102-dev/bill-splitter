@@ -392,6 +392,35 @@ button:focus-visible { outline: none; box-shadow: var(--shadow-focus); }
 .chip .checkmark { width: 12px; height: 12px; display: none; }
 .chip.selected .checkmark { display: inline-block; }
 
+/* The "Split equally" action chip — reads as a command, not a selection. */
+.chip-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  color: var(--ink-mute);
+  padding: 6px 11px;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 500;
+  font-family: var(--font-ui);
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  user-select: none;
+  border: 1px dashed var(--line-strong);
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  min-height: 30px;
+  transition: all var(--transition);
+}
+.chip-action:hover {
+  color: var(--brick);
+  border-color: var(--brick-border);
+  background: var(--brick-soft);
+}
+.chip-action svg { width: 12px; height: 12px; }
+
 .empty-state {
   padding: 32px 14px 28px;
   text-align: center;
