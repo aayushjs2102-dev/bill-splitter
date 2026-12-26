@@ -63,6 +63,73 @@
   --font-display: "Fraunces", "Playfair Display", Georgia, serif;
   --font-ui:      "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-mono:    ui-monospace, "SF Mono", "Menlo", "Consolas", monospace;
+
+  /* How much to dim the background image behind the glass. Adjusted in dark. */
+  --bg-filter: blur(22px) saturate(1.05);
+  --bg-overlay: linear-gradient(180deg,
+      rgba(253, 243, 224, 0.28) 0%,
+      rgba(243, 215, 184, 0.22) 50%,
+      rgba(230, 180, 140, 0.32) 100%);
+
+  color-scheme: light;
+}
+
+/* === Dark theme === */
+[data-theme="dark"] {
+  /* Warm charcoal — the dim room, not cold gray */
+  --paper:       #19140f;
+  --paper-2:     #22190f;
+  --paper-sunk:  #0f0c08;
+  --card:        #241c15;
+
+  /* Light ink on the dark room */
+  --ink:         #f1e5cf;
+  --ink-dim:     #c8b89c;
+  --ink-mute:    #93826a;
+  --ink-fade:    #6a5d4c;
+
+  /* Lines barely visible — paper gold */
+  --line:        rgba(241, 229, 207, 0.12);
+  --line-strong: rgba(241, 229, 207, 0.22);
+  --line-dotted: rgba(241, 229, 207, 0.28);
+
+  /* Terracotta brightened so it reads against the dark warm bg */
+  --brick:        #e07a56;
+  --brick-hover:  #ec8c6a;
+  --brick-soft:   rgba(224, 122, 86, 0.18);
+  --brick-border: rgba(224, 122, 86, 0.36);
+  --brick-ink:    #1a110a;
+
+  /* Status colors pushed brighter */
+  --sage:       #aec675;
+  --sage-soft:  rgba(174, 198, 117, 0.16);
+  --sage-border:rgba(174, 198, 117, 0.34);
+  --rust:       #d99461;
+  --rust-soft:  rgba(217, 148, 97, 0.16);
+  --rust-border:rgba(217, 148, 97, 0.34);
+
+  /* Glass: dark translucent tiles with a faint warm top-edge highlight */
+  --glass-fill:        rgba(36, 28, 21, 0.55);
+  --glass-fill-strong: rgba(36, 28, 21, 0.78);
+  --glass-fill-nested: rgba(26, 20, 15, 0.46);
+  --glass-fill-subtle: rgba(26, 20, 15, 0.32);
+  --glass-edge:        rgba(255, 237, 210, 0.14);
+  --glass-edge-soft:   rgba(255, 237, 210, 0.07);
+
+  /* Shadows go properly deep on dark */
+  --shadow-sm:    0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-md:    0 2px 4px rgba(0, 0, 0, 0.25), 0 12px 32px -8px rgba(0, 0, 0, 0.5);
+  --shadow-lg:    0 2px 4px rgba(0, 0, 0, 0.3), 0 18px 48px -10px rgba(0, 0, 0, 0.6);
+  --shadow-focus: 0 0 0 3px rgba(224, 122, 86, 0.28);
+
+  /* Dim the desert, warm it toward evening — the image becomes atmosphere */
+  --bg-filter: blur(36px) brightness(0.32) saturate(0.85);
+  --bg-overlay: linear-gradient(180deg,
+      rgba(16, 11, 7, 0.78) 0%,
+      rgba(26, 18, 12, 0.72) 50%,
+      rgba(36, 24, 16, 0.80) 100%);
+
+  color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
@@ -90,26 +157,23 @@ body::before {
   content: "";
   position: fixed;
   /* Bleed past the viewport so the blur doesn't reveal body color at edges. */
-  inset: -60px;
+  inset: -80px;
   z-index: -2;
   background-image: url("/bg.jpg");
   background-size: cover;
   background-position: center center;
   background-repeat: no-repeat;
-  filter: blur(22px) saturate(1.05);
+  filter: var(--bg-filter);
+  transition: filter 400ms ease;
 }
 body::after {
   content: "";
   position: fixed;
   inset: 0;
   z-index: -1;
-  /* Warm wash: slightly cooler at top, warmer at bottom, cohesive with palette */
-  background:
-    linear-gradient(180deg,
-      rgba(253, 243, 224, 0.28) 0%,
-      rgba(243, 215, 184, 0.22) 50%,
-      rgba(230, 180, 140, 0.32) 100%);
+  background: var(--bg-overlay);
   pointer-events: none;
+  transition: background 400ms ease;
 }
 
 main {
@@ -168,6 +232,53 @@ section,
   letter-spacing: 0.02em;
   font-style: normal;
   margin-left: auto;
+}
+
+/* Theme toggle in the header */
+.theme-toggle {
+  margin-left: 12px;
+  width: 36px;
+  height: 36px;
+  min-height: 36px;
+  padding: 0;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--glass-fill-strong);
+  border: 1px solid var(--line);
+  color: var(--ink-dim);
+  -webkit-backdrop-filter: blur(var(--glass-blur-sm));
+  backdrop-filter: blur(var(--glass-blur-sm));
+  box-shadow:
+    inset 0 1px 0 var(--glass-edge),
+    var(--shadow-sm);
+  cursor: pointer;
+  transition: all var(--transition);
+}
+.theme-toggle:hover {
+  color: var(--brick);
+  border-color: var(--brick-border);
+}
+.theme-toggle svg { width: 16px; height: 16px; }
+.theme-toggle {
+  display: inline-grid;
+  grid-template-columns: 36px;
+  grid-template-rows: 36px;
+}
+.theme-toggle .theme-icon {
+  display: grid;
+  place-items: center;
+  grid-area: 1 / 1;
+  transition: opacity 240ms ease, transform 240ms ease;
+  opacity: 1;
+  transform: rotate(0) scale(1);
+}
+/* Light mode: show moon (tap to go dark). Dark mode: show sun (tap to go light). */
+:root:not([data-theme="dark"]) .theme-toggle .theme-icon-sun {
+  opacity: 0; transform: rotate(-45deg) scale(0.8);
+}
+[data-theme="dark"] .theme-toggle .theme-icon-moon {
+  opacity: 0; transform: rotate(45deg) scale(0.8);
 }
 
 /* --- Section cards (frosted glass) --- */
@@ -703,6 +814,23 @@ input[type="file"][hidden] { display: none; }
     grid-template-columns: minmax(0, 1fr) 460px;
   }
 }
+
+/* --- Dark overrides for a few hardcoded gradients --- */
+[data-theme="dark"] .scan-pill {
+  background:
+    linear-gradient(135deg, rgba(224, 122, 86, 0.18) 0%, rgba(26, 20, 15, 0.4) 100%),
+    rgba(36, 28, 21, 0.6);
+}
+[data-theme="dark"] .skel {
+  background: linear-gradient(90deg,
+      rgba(36, 28, 21, 0.3) 0%,
+      rgba(70, 54, 40, 0.6) 50%,
+      rgba(36, 28, 21, 0.3) 100%);
+  background-size: 200% 100%;
+}
+/* Softer input focus state on dark — the terracotta ring remains legible */
+[data-theme="dark"] input:focus { background: rgba(36, 28, 21, 0.85); }
+[data-theme="dark"] button:hover { background: rgba(36, 28, 21, 0.78); }
 
 /* --- Respect reduced motion --- */
 @media (prefers-reduced-motion: reduce) {

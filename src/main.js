@@ -27,6 +27,10 @@ function render() {
     <header class="app-header">
       <h1>Splittr<span class="dot">.</span></h1>
       <span class="tag">bills, among friends</span>
+      <button type="button" id="theme-toggle" class="theme-toggle" title="Toggle dark mode" aria-label="Toggle dark mode">
+        <span class="theme-icon theme-icon-sun">${ICONS.sun}</span>
+        <span class="theme-icon theme-icon-moon">${ICONS.moon}</span>
+      </button>
     </header>
 
     <section>
@@ -97,6 +101,7 @@ function render() {
   document.getElementById("add-item").addEventListener("click", addItem);
   const splitAllItems = document.getElementById("split-all-items");
   if (splitAllItems) splitAllItems.addEventListener("click", splitAllEqually);
+  document.getElementById("theme-toggle").addEventListener("click", toggleTheme);
   wireScanBill();
 
   if (state.scanning) showScanningState();
@@ -325,6 +330,15 @@ function addItem() {
   });
   renderItems();
   renderResults(computeSplit(state));
+}
+
+function toggleTheme() {
+  const current = document.documentElement.getAttribute("data-theme") === "dark"
+    ? "dark"
+    : "light";
+  const next = current === "dark" ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", next);
+  try { localStorage.setItem("splittr-theme", next); } catch { /* storage blocked — not critical */ }
 }
 
 function splitAllEqually() {
