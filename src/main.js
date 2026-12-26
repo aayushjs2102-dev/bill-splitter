@@ -44,6 +44,11 @@ function render() {
       <div class="section-head">
         <div class="icon-tile">${ICONS.receipt}</div>
         <h2>Items</h2>
+        ${state.items.length > 0
+          ? `<button type="button" id="split-all-items" class="section-action" title="Select everyone for every item">
+               ${ICONS.users}<span>Split all equally</span>
+             </button>`
+          : ""}
       </div>
       <div id="scan-status"></div>
       <div id="items"></div>
@@ -90,6 +95,8 @@ function render() {
   wireFees();
   document.getElementById("add-person").addEventListener("click", addPerson);
   document.getElementById("add-item").addEventListener("click", addItem);
+  const splitAllItems = document.getElementById("split-all-items");
+  if (splitAllItems) splitAllItems.addEventListener("click", splitAllEqually);
   wireScanBill();
 
   if (state.scanning) showScanningState();
@@ -310,6 +317,15 @@ function addItem() {
     name: "",
     price: 0,
     sharerIds: state.people.map((p) => p.id),
+  });
+  renderItems();
+  renderResults(computeSplit(state));
+}
+
+function splitAllEqually() {
+  const everyone = state.people.map((p) => p.id);
+  state.items.forEach((item) => {
+    item.sharerIds = [...everyone];
   });
   renderItems();
   renderResults(computeSplit(state));

@@ -185,6 +185,32 @@ section {
   padding-bottom: 12px;
   border-bottom: 1px dotted var(--line-dotted);
 }
+.section-head .section-action {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  color: var(--ink-mute);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-pill);
+  padding: 5px 11px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  min-height: 28px;
+  cursor: pointer;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  transition: all var(--transition);
+}
+.section-head .section-action svg { width: 12px; height: 12px; }
+.section-head .section-action:hover {
+  color: var(--brick);
+  border-color: var(--brick-border);
+  background: var(--brick-soft);
+}
 .section-head .icon-tile {
   width: 26px;
   height: 26px;
