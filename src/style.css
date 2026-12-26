@@ -211,6 +211,15 @@ section {
   border-color: var(--brick-border);
   background: var(--brick-soft);
 }
+.section-head .section-action.active {
+  color: var(--brick);
+  border-style: solid;
+  border-color: var(--brick-border);
+  background: var(--brick-soft);
+}
+.section-head .section-action.active:hover {
+  background: rgba(177, 69, 40, 0.20);
+}
 .section-head .icon-tile {
   width: 26px;
   height: 26px;

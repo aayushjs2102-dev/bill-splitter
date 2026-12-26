@@ -45,7 +45,7 @@ function render() {
         <div class="icon-tile">${ICONS.receipt}</div>
         <h2>Items</h2>
         ${state.items.length > 0
-          ? `<button type="button" id="split-all-items" class="section-action" title="Select everyone for every item">
+          ? `<button type="button" id="split-all-items" class="section-action ${isAllSplitEqually() ? "active" : ""}" title="Toggle: assign everyone to every item, or clear all">
                ${ICONS.users}<span>Split all equally</span>
              </button>`
           : ""}
@@ -281,6 +281,7 @@ function renderResults(result) {
   document.getElementById("copy-summary").addEventListener("click", (e) => {
     copyToClipboard(summary, e.currentTarget);
   });
+  refreshSplitAllActive();
 }
 
 function wireFees() {
@@ -324,11 +325,26 @@ function addItem() {
 
 function splitAllEqually() {
   const everyone = state.people.map((p) => p.id);
+  const undo = isAllSplitEqually();
   state.items.forEach((item) => {
-    item.sharerIds = [...everyone];
+    item.sharerIds = undo ? [] : [...everyone];
   });
   renderItems();
   renderResults(computeSplit(state));
+  refreshSplitAllActive();
+}
+
+// True when every item has every person in its sharers — matches the toggle state.
+function isAllSplitEqually() {
+  if (state.items.length === 0 || state.people.length === 0) return false;
+  return state.items.every((item) =>
+    state.people.every((p) => item.sharerIds.includes(p.id))
+  );
+}
+
+function refreshSplitAllActive() {
+  const btn = document.getElementById("split-all-items");
+  if (btn) btn.classList.toggle("active", isAllSplitEqually());
 }
 
 // --- Scan bill ---
