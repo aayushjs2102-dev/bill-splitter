@@ -454,6 +454,15 @@ button:focus-visible { outline: none; box-shadow: var(--shadow-focus); }
   border-color: var(--brick-border);
   background: var(--brick-soft);
 }
+.chip-action.active {
+  color: var(--brick);
+  border-style: solid;
+  border-color: var(--brick-border);
+  background: var(--brick-soft);
+}
+.chip-action.active:hover {
+  background: rgba(177, 69, 40, 0.20);
+}
 .chip-action svg { width: 12px; height: 12px; }
 
 .empty-state {

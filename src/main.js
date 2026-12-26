@@ -149,8 +149,9 @@ function renderItems() {
   }
 
   host.innerHTML = state.items
-    .map(
-      (it, idx) => `
+    .map((it, idx) => {
+      const allSelected = isItemAllSplit(it);
+      return `
     <div class="item" data-idx="${idx}">
       <div class="name-price">
         <input type="text" class="item-name" value="${escapeAttr(it.name)}" placeholder="Item name" />
@@ -167,14 +168,14 @@ function renderItems() {
               </span>`
           )
           .join("")}
-        <button type="button" class="chip-action chip-split-all" title="Select everyone for this item">
+        <button type="button" class="chip-action chip-split-all ${allSelected ? "active" : ""}" title="Toggle: select everyone for this item, or clear">
           ${ICONS.users}
           <span>Split equally</span>
         </button>
       </div>
     </div>
-  `
-    )
+  `;
+    })
     .join("");
 
   host.querySelectorAll(".item").forEach((el) => {
@@ -206,7 +207,10 @@ function renderItems() {
     const splitAll = el.querySelector(".chip-split-all");
     if (splitAll) {
       splitAll.addEventListener("click", () => {
-        state.items[idx].sharerIds = state.people.map((p) => p.id);
+        const item = state.items[idx];
+        item.sharerIds = isItemAllSplit(item)
+          ? []
+          : state.people.map((p) => p.id);
         renderItems();
         renderResults(computeSplit(state));
       });
@@ -337,9 +341,13 @@ function splitAllEqually() {
 // True when every item has every person in its sharers — matches the toggle state.
 function isAllSplitEqually() {
   if (state.items.length === 0 || state.people.length === 0) return false;
-  return state.items.every((item) =>
-    state.people.every((p) => item.sharerIds.includes(p.id))
-  );
+  return state.items.every(isItemAllSplit);
+}
+
+// True when this single item has every person in its sharers.
+function isItemAllSplit(item) {
+  if (state.people.length === 0) return false;
+  return state.people.every((p) => item.sharerIds.includes(p.id));
 }
 
 function refreshSplitAllActive() {
